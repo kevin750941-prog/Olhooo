@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Olho Código 8px</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    pre {
+      margin: 0;
+      color: #e6f7ff;
+      font-family: "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.05;
+      letter-spacing: 1px;
+      text-shadow: 0 0 8px rgba(120, 220, 255, 0.55);
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+  <pre id="eye"></pre>
+  <script>
+    const eyeEl = document.getElementById("eye");
+    const cols = 41;
+    const rows = 17;
+
+    let targetX = 0.5;
+    let targetY = 0.5;
+    let lookX = 0;
+    let lookY = 0;
+    let phase = 0;
+    let blinkTimer = 0;
+    let blinking = false;
+
+    window.setLookTarget = function (nx, ny) {
+      targetX = Math.max(0, Math.min(1, Number(nx) || 0.5));
+      targetY = Math.max(0, Math.min(1, Number(ny) || 0.5));
+    };
+
+    function draw() {
+      phase += 0.14;
+      blinkTimer += 1;
+
+      if (!blinking && blinkTimer > 95 && Math.random() < 0.04) {
+        blinking = true;
+        blinkTimer = 0;
+      } else if (blinking && blinkTimer > 5) {
+        blinking = false;
+        blinkTimer = 0;
+      }
+
+      const desiredX = (targetX - 0.5) * 8.5;
+      const desiredY = (targetY - 0.5) * 3.2;
+      lookX += (desiredX - lookX) * 0.22;
+      lookY += (desiredY - lookY) * 0.22;
+
+      const cx = (cols - 1) / 2;
+      const cy = (rows - 1) / 2;
+      const rx = cols * 0.44;
+      const ry = blinking ? 0.9 : rows * 0.42;
+
+      const px = cx + lookX;
+      const py = cy + lookY;
+
+      let out = "";
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const dx = (x - cx) / rx;
+          const dy = (y - cy) / ry;
+          const lidDist = dx * dx + dy * dy;
+
+          if (lidDist > 1.08) {
+            out += " ";
+            continue;
+          }
+          if (lidDist > 0.92) {
+            out += "#";
+            continue;
+          }
+
+          const distPupil = Math.hypot((x - px) * 0.85, (y - py) * 1.45);
+          if (distPupil < 2.2) {
+            out += "@";
+          } else if (distPupil < 4.6) {
+            const wave = Math.sin(x * 0.7 + y * 1.1 + phase);
+            out += wave > 0 ? "+" : "*";
+          } else if (distPupil < 7.0) {
+            out += ".";
+          } else {
+            out += ":";
+          }
+        }
+        out += "\n";
+      }
+      eyeEl.textContent = out;
+    }
+
+    setInterval(draw, 40);
+    draw();
+  </script>
+</body>
+</html>
